@@ -1,0 +1,4 @@
+# 病院1-4
+python test_3tasks.py --root_dir /home/SHL/brainCT_hirata/no_covariate_shift --output_dir ./work_dirs/mtl-swin-3-base --batch_size 32  --weight_cls 0.3 --weight_seg 0.4 --weight_rec 0.4 --cfg ./configs/swin_tiny_patch4_window7_224_base.yaml --ckpt_path /home/SHL/brainCT_hirata/results/MTL-Swin-Unet-3-base/epoch_599.pth
+# 病院5-11
+python test_3tasks.py --root_dir /home/SHL/brainCT_hirata/covariate_shift --output_dir ./work_dirs/mtl-swin-3-base --batch_size 32  --weight_cls 0.3 --weight_seg 0.4 --weight_rec 0.4 --cfg ./configs/swin_tiny_patch4_window7_224_base.yaml --ckpt_path /home/SHL/brainCT_hirata/results/MTL-Swin-Unet-3-base/epoch_599.pth

@@ -1,0 +1,1 @@
+python train.py --root_dir /home/SHL/brainCT_hirata/no_covariate_shift --output_dir ./work_dirs/mtl-swin-1 --batch_size 64  --base_lr 0.02 --weight_cls 0.4 --weight_seg 0.0 --weight_rec 0.6 --cfg ./configs/swin_tiny_patch4_window7_224_lite.yaml
