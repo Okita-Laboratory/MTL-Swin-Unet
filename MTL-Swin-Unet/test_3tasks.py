@@ -24,32 +24,20 @@ from config import get_config
 
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--root_dir', type=str,
-                    default='/home/hirata/BRAIN/MTL-Swin-Unet/dataset_weight_search', help='root dir for data')
-parser.add_argument('--output_dir', type=str,
-                    default='./work_dirs/brainCT', help='output dir')
+parser.add_argument('--root_dir', type=str, default='/home/hirata/BRAIN/MTL-Swin-Unet/dataset_weight_search', help='root dir for data')
+parser.add_argument('--output_dir', type=str, default='./work_dirs/brainCT', help='output dir')
 parser.add_argument('--ckpt_path', type=str, help='ckpt path')
-parser.add_argument('--num_classes', type=int,
-                    default=2, help='output channel of network')
-parser.add_argument('--batch_size', type=int,
-                    default=64, help='batch_size per gpu')
+parser.add_argument('--num_classes', type=int, default=2, help='output channel of network')
+parser.add_argument('--batch_size', type=int, default=64, help='batch_size per gpu')
 parser.add_argument('--weight_cls', type=float, default=0.3, help='loss weight for classification')
 parser.add_argument('--weight_seg', type=float, default=0.4, help='loss weight for semantic segmentation')
 parser.add_argument('--weight_rec', type=float, default=0.4, help='loss weight for reconstruction')
-parser.add_argument('--img_size', type=int,
-                    default=224, help='input patch size of network input')
+parser.add_argument('--img_size', type=int, default=224, help='input patch size of network input')
 parser.add_argument('--cfg', type=str, required=True, metavar="FILE", help='path to config file', )
 
-parser.add_argument('--deterministic', type=int,  default=1,
-                    help='whether use deterministic training')
-parser.add_argument('--seed', type=int,
-                    default=1234, help='random seed')
-parser.add_argument(
-        "--opts",
-        help="Modify config options by adding 'KEY VALUE' pairs. ",
-        default=None,
-        nargs='+',
-    )
+parser.add_argument('--deterministic', type=int,  default=1, help='whether use deterministic training')
+parser.add_argument('--seed', type=int, default=1234, help='random seed')
+parser.add_argument("--opts", help="Modify config options by adding 'KEY VALUE' pairs. ", default=None, nargs='+',)
 parser.add_argument('--zip', action='store_true', help='use zipped dataset instead of folder dataset')
 parser.add_argument('--cache-mode', type=str, default='part', choices=['no', 'full', 'part'],
                     help='no: no cache, '
@@ -57,10 +45,8 @@ parser.add_argument('--cache-mode', type=str, default='part', choices=['no', 'fu
                             'part: sharding the dataset into nonoverlapping pieces and only cache one piece')
 parser.add_argument('--resume', help='resume from checkpoint')
 parser.add_argument('--accumulation-steps', type=int, help="gradient accumulation steps")
-parser.add_argument('--use-checkpoint', action='store_true',
-                    help="whether to use gradient checkpointing to save memory")
-parser.add_argument('--amp-opt-level', type=str, default='O1', choices=['O0', 'O1', 'O2'],
-                    help='mixed precision opt level, if O0, no amp is used')
+parser.add_argument('--use-checkpoint', action='store_true', help="whether to use gradient checkpointing to save memory")
+parser.add_argument('--amp-opt-level', type=str, default='O1', choices=['O0', 'O1', 'O2'], help='mixed precision opt level, if O0, no amp is used')
 parser.add_argument('--tag', help='tag of experiment')
 parser.add_argument('--eval', action='store_true', help='Perform evaluation only')
 parser.add_argument('--throughput', action='store_true', help='Test throughput only')
@@ -128,13 +114,13 @@ def inference(args, snapshot_path):
                 y = y.to('cpu').detach()
                 gt = mask_batch.to('cpu').detach().squeeze(0)
                 iou = jaccard_index(y, gt, task="binary")
-                # iou_test += iou.item()
+                iou_test += iou.item()
                 mask_num += 1
 
             label = label_batch.squeeze().to('cpu').detach().numpy().copy()
             predict = torch.argmax(outputs_cls).squeeze().to('cpu').detach().numpy().copy()
             save_dir = os.path.join(snapshot_path, f'inference_3tasks/{label}{predict}')
-            #save_output_visualization(image_batch, mask_batch, outputs_seg, outputs_rec, save_dir, i_batch)
+            save_output_visualization(image_batch, mask_batch, outputs_seg, outputs_rec, save_dir, i_batch)
 
     cmat_test = metric_matrix_test.compute().tolist()
     metric_matrix_test.reset()
@@ -142,7 +128,7 @@ def inference(args, snapshot_path):
 
     auc_test = metrics.roc_auc_score(y_true, y_prob)
 
-    #iou_test /= mask_num
+    iou_test /= mask_num
     loss_test /= len(db_test)
 
     logging.info('================================')
@@ -154,7 +140,7 @@ def inference(args, snapshot_path):
     logging.info(f'recall    : {rec_test}')
     logging.info(f'f1-score  : {f1_test}')
     logging.info(f'auc       : {auc_test}')
-    # logging.info(f'iou seg   : {iou_test}')
+    logging.info(f'iou seg   : {iou_test}')
     logging.info('================================')
 
     return "Testing Finished!"
